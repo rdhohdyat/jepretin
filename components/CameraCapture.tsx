@@ -117,6 +117,15 @@ export default function CameraCapture({
     startCamera(next);
   };
 
+  // Crucial fix: Bind stream to video AFTER React renders the <video> element
+  useEffect(() => {
+    if (hasCameraAccess && videoRef.current && streamRef.current) {
+      if (videoRef.current.srcObject !== streamRef.current) {
+        videoRef.current.srcObject = streamRef.current;
+      }
+    }
+  }, [hasCameraAccess]);
+
   // Capture single frame from video to dataUrl
   const captureFrame = (): string | null => {
     if (!videoRef.current) return null;
@@ -227,6 +236,8 @@ export default function CameraCapture({
                 onLoadedMetadata={(e) => {
                   const video = e.currentTarget;
                   video.play().catch(err => console.error("Video play failed:", err));
+                  // Force an update to show debug info
+                  setHasCameraAccess(true);
                 }}
                 className={`w-full h-full object-cover ${facingMode === "user" ? "scale-x-[-1]" : ""}`}
                 style={{ filter: activeFilterDef && activeFilterDef.canvasFilter !== "none" ? activeFilterDef.canvasFilter : undefined }}
