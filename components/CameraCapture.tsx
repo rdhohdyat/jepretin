@@ -224,6 +224,10 @@ export default function CameraCapture({
                 autoPlay
                 playsInline
                 muted
+                onLoadedMetadata={(e) => {
+                  const video = e.currentTarget;
+                  video.play().catch(err => console.error("Video play failed:", err));
+                }}
                 className={`w-full h-full object-cover ${facingMode === "user" ? "scale-x-[-1]" : ""}`}
                 style={{ filter: activeFilterDef && activeFilterDef.canvasFilter !== "none" ? activeFilterDef.canvasFilter : undefined }}
               />
