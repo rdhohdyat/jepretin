@@ -45,6 +45,9 @@ export default function CameraCapture({
       streamRef.current = null;
     }
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Browser tidak mendukung akses kamera (pastikan menggunakan HTTPS)");
+      }
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: mode, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -53,9 +56,24 @@ export default function CameraCapture({
       if (videoRef.current) videoRef.current.srcObject = stream;
       setHasCameraAccess(true);
       setErrorMsg("");
-    } catch {
-      setHasCameraAccess(false);
-      setErrorMsg("Kamera tidak terdeteksi atau izin ditolak. Gunakan upload file.");
+    } catch (err: any) {
+      console.error("Camera access error:", err);
+      // Fallback without specific resolution constraints
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw err;
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: mode }
+        });
+        streamRef.current = fallbackStream;
+        if (videoRef.current) videoRef.current.srcObject = fallbackStream;
+        setHasCameraAccess(true);
+        setErrorMsg("");
+      } catch (fallbackErr: any) {
+        console.error("Fallback camera error:", fallbackErr);
+        setHasCameraAccess(false);
+        setErrorMsg(`Gagal: ${err.name || err.message || "Kamera tidak terdeteksi/izin ditolak"}.`);
+      }
     }
   }, []);
 
