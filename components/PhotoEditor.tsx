@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useLayoutEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect, useMemo } from "react";
 import Image from "next/image";
 import {
   SlidersHorizontal,
@@ -11,28 +11,27 @@ import {
   RefreshCw,
   Check,
   Plus,
+  Undo2,
+  Redo2,
+  CalendarDays,
 } from "lucide-react";
 import { FRAMES } from "@/lib/frames";
 import {
   dimensions,
-  renderPrint,
+  renderPhotos,
+  composePrint,
   paint,
   loadImage,
   type StickerItem,
 } from "@/lib/render";
+import type { useDesign } from "@/lib/design";
 import { FilterList } from "./CameraCapture";
 import ExportButton from "./ExportButton";
 
-export type { StickerItem };
 type Props = {
   layoutId: string;
   photos: string[];
-  activeFilter: string;
-  setActiveFilter: (value: string) => void;
-  frameColor: string;
-  setFrameColor: (value: string) => void;
-  stickers: StickerItem[];
-  setStickers: React.Dispatch<React.SetStateAction<StickerItem[]>>;
+  history: ReturnType<typeof useDesign>;
   onBack: () => void;
 };
 const tabs = [
@@ -49,38 +48,41 @@ const colors = [
   "#00664a",
   "#a34e00",
 ];
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
+const clamp = (x: number, max = 1) => Math.max(0, Math.min(max, x));
 
 export default function PhotoEditor({
   layoutId,
   photos,
-  activeFilter,
-  setActiveFilter,
-  frameColor,
-  setFrameColor,
-  stickers,
-  setStickers,
+  history,
   onBack,
 }: Props) {
+  const { design, edit, undo, redo, canUndo, canRedo } = history;
+  const { filter: activeFilter, frame: frameColor, stickers, caption } = design;
   const canvas = useRef<HTMLCanvasElement>(null);
   const targets = useRef(new Map<string, HTMLButtonElement>());
   const drag = useRef<{ x: number; y: number } | null>(null);
+  const gesture = useRef(0);
   const [tab, choose] = useState(0);
   const [selected, select] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [color, pick] = useState(colors[0]);
-  const [base, setBase] = useState<{
-    layer: HTMLCanvasElement;
+  const [cells, setCells] = useState<{
+    layers: HTMLCanvasElement[];
     filter: string;
-    frame: string;
   }>();
   const [images, setImages] = useState(new Map<string, HTMLImageElement>());
   const [error, setError] = useState("");
-  const { width, height } = dimensions(layoutId);
+  const { width, height } = dimensions(
+    layoutId,
+    Boolean(caption.text || caption.date),
+  );
+  const base = useMemo(
+    () => cells && composePrint(layoutId, cells.layers, frameColor, caption),
+    [cells, layoutId, frameColor, caption],
+  );
   const current = stickers.find((s) => s.id === selected);
   const pending =
-    base?.filter !== activeFilter ||
-    base?.frame !== frameColor ||
+    cells?.filter !== activeFilter ||
     stickers.some((s) => s.type === "png" && !images.has(s.value));
   const sources = JSON.stringify([
     ...new Set(stickers.filter((s) => s.type === "png").map((s) => s.value)),
@@ -88,21 +90,23 @@ export default function PhotoEditor({
 
   useEffect(() => {
     let ignore = false;
-    renderPrint(layoutId, photos, activeFilter, frameColor)
-      .then((layer) => {
+    // A missing caption font falls back, so it should not block the photos.
+    const font = document.fonts.load('700 88px "Caveat"').catch(() => []);
+    Promise.all([renderPhotos(layoutId, photos, activeFilter), font])
+      .then(([layers]) => {
         if (!ignore) {
-          setBase({ layer, filter: activeFilter, frame: frameColor });
+          setCells({ layers, filter: activeFilter });
           setError("");
         }
       })
       .catch(() => {
         if (!ignore)
-          setError("Pratinjau gagal dimuat. Coba pilih ulang bingkai.");
+          setError("Pratinjau gagal dimuat. Coba pilih filter lain.");
       });
     return () => {
       ignore = true;
     };
-  }, [layoutId, photos, activeFilter, frameColor]);
+  }, [layoutId, photos, activeFilter]);
 
   useEffect(() => {
     let ignore = false;
@@ -124,7 +128,7 @@ export default function PhotoEditor({
     if (!base || !canvas.current) return;
     const rects = paint(
       canvas.current.getContext("2d")!,
-      base.layer,
+      base,
       stickers,
       images,
     );
@@ -133,31 +137,61 @@ export default function PhotoEditor({
       if (target) {
         target.style.width = rects[i].width * 100 + "%";
         target.style.height = rects[i].height * 100 + "%";
+        target.style.top = rects[i].top * 100 + "%";
       }
     });
   }, [base, images, stickers]);
 
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
+      const field = e.target instanceof HTMLInputElement ? e.target : null;
+      if (field && field.type !== "range") return;
+      const key = e.key.toLowerCase();
+      if (key !== "z" && key !== "y") return;
+      e.preventDefault();
+      if (key === "y" || e.shiftKey) redo();
+      else undo();
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [undo, redo]);
+
   function add(type: StickerItem["type"], value: string) {
     if (!value) return;
     const id = crypto.randomUUID?.() ?? String(Date.now());
-    setStickers((prev) => [
-      ...prev,
-      { id, type, value, color, x: 0.5, y: 0.5, scale: 1 },
-    ]);
+    const y = height / width / 2;
+    edit((prev) => ({
+      stickers: [
+        ...prev.stickers,
+        { id, type, value, color, x: 0.5, y, scale: 1, rotation: 0 },
+      ],
+    }));
     select(id);
     setText("");
   }
   function change(id: string, props: Partial<StickerItem>) {
-    setStickers((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, ...props } : s)),
+    edit(
+      (prev) => ({
+        stickers: prev.stickers.map((s) =>
+          s.id === id ? { ...s, ...props } : s,
+        ),
+      }),
+      [id, Object.keys(props), gesture.current].join(),
     );
   }
   function remove(id: string) {
-    setStickers((prev) => prev.filter((s) => s.id !== id));
+    edit((prev) => ({ stickers: prev.stickers.filter((s) => s.id !== id) }));
     select(null);
   }
   return (
-    <section className="editor">
+    <section
+      className="editor"
+      onPointerDownCapture={() => {
+        gesture.current++;
+      }}
+    >
       <div className="workspace">
         <div
           className="artboard"
@@ -185,14 +219,19 @@ export default function PhotoEditor({
               }}
               aria-label={s.type === "text" ? s.value : "Stiker " + (i + 1)}
               aria-pressed={s.id === selected}
-              style={{ left: s.x * 100 + "%", top: s.y * 100 + "%" }}
+              style={
+                {
+                  left: s.x * 100 + "%",
+                  "--angle": s.rotation + "deg",
+                } as React.CSSProperties
+              }
               onFocus={() => select(s.id)}
               onPointerDown={(e) => {
                 select(s.id);
                 const r = canvas.current!.getBoundingClientRect();
                 drag.current = {
                   x: e.clientX - s.x * r.width,
-                  y: e.clientY - s.y * r.height,
+                  y: e.clientY - s.y * r.width,
                 };
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
@@ -205,7 +244,10 @@ export default function PhotoEditor({
                 const r = canvas.current!.getBoundingClientRect();
                 change(s.id, {
                   x: clamp((e.clientX - drag.current.x) / r.width),
-                  y: clamp((e.clientY - drag.current.y) / r.height),
+                  y: clamp(
+                    (e.clientY - drag.current.y) / r.width,
+                    height / width,
+                  ),
                 });
               }}
               onLostPointerCapture={() => {
@@ -232,6 +274,7 @@ export default function PhotoEditor({
                         : e.key === "ArrowUp"
                           ? -0.02
                           : 0),
+                    height / width,
                   ),
                 });
               }}
@@ -274,6 +317,19 @@ export default function PhotoEditor({
                 }
               />
             </label>
+            <label>
+              Putar
+              <input
+                type="range"
+                min="-180"
+                max="180"
+                step="3"
+                value={current.rotation}
+                onChange={(e) =>
+                  change(current.id, { rotation: Number(e.target.value) })
+                }
+              />
+            </label>
             <button
               aria-label="Hapus hiasan"
               onClick={() => remove(current.id)}
@@ -286,7 +342,7 @@ export default function PhotoEditor({
           {tab === 0 && (
             <FilterList
               active={activeFilter}
-              onPick={setActiveFilter}
+              onPick={(filter) => edit({ filter })}
               photo={photos[0]}
             />
           )}
@@ -295,7 +351,7 @@ export default function PhotoEditor({
               {FRAMES.map((f) => (
                 <button
                   key={f.id}
-                  onClick={() => setFrameColor(f.id)}
+                  onClick={() => edit({ frame: f.id })}
                   aria-pressed={frameColor === f.id}
                 >
                   <span style={f.previewStyle}>
@@ -330,52 +386,112 @@ export default function PhotoEditor({
             </>
           )}
           {tab === 3 && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                add("text", text.trim());
-              }}
-            >
-              <label>
-                Pesan di foto
-                <input
-                  maxLength={36}
-                  value={text}
-                  placeholder="Tulis pesan singkat"
-                  onChange={(e) => setText(e.target.value)}
-                />
-              </label>
-              <div className="swatches">
-                {colors.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-label={"Warna " + c}
-                    aria-pressed={
-                      c === (current?.type === "text" ? current.color : color)
+            <>
+              <div className="caption-tools">
+                <label>
+                  Tulisan di bawah foto
+                  <input
+                    maxLength={32}
+                    value={caption.text}
+                    placeholder={
+                      FRAMES.find((f) => f.id === frameColor)?.greeting ??
+                      "Contoh: Liburan bareng"
                     }
-                    onClick={() => {
-                      pick(c);
-                      if (current?.type === "text")
-                        change(current.id, { color: c });
-                    }}
-                  >
-                    <span style={{ background: c }} />
-                  </button>
-                ))}
+                    onChange={(e) =>
+                      edit(
+                        { caption: { ...caption, text: e.target.value } },
+                        "caption" + gesture.current,
+                      )
+                    }
+                  />
+                </label>
+                <button
+                  type="button"
+                  aria-pressed={Boolean(caption.date)}
+                  onClick={() =>
+                    edit({
+                      caption: {
+                        ...caption,
+                        date: caption.date
+                          ? ""
+                          : new Date().toLocaleDateString("id-ID", {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            }),
+                      },
+                    })
+                  }
+                >
+                  <CalendarDays size={18} />
+                  Tanggal
+                </button>
               </div>
-              <button disabled={!text.trim()} className="secondary">
-                <Plus size={18} />
-                Tambah teks
-              </button>
-            </form>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  add("text", text.trim());
+                }}
+              >
+                <label>
+                  Stiker teks
+                  <input
+                    maxLength={36}
+                    value={text}
+                    placeholder="Tulis pesan singkat"
+                    onChange={(e) => setText(e.target.value)}
+                  />
+                </label>
+                <div className="swatches">
+                  {colors.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-label={"Warna " + c}
+                      aria-pressed={
+                        c === (current?.type === "text" ? current.color : color)
+                      }
+                      onClick={() => {
+                        pick(c);
+                        if (current?.type === "text")
+                          change(current.id, { color: c });
+                      }}
+                    >
+                      <span style={{ background: c }} />
+                    </button>
+                  ))}
+                </div>
+                <button disabled={!text.trim()} className="secondary">
+                  <Plus size={18} />
+                  Tambah teks
+                </button>
+              </form>
+            </>
           )}
         </div>
         <div className="editor-actions">
-          <button onClick={onBack}>
+          <button onClick={onBack} aria-label="Ganti foto" title="Ganti foto">
             <RefreshCw size={17} />
-            Ganti foto
+            <span>Ganti foto</span>
           </button>
+          <div className="history">
+            <button
+              aria-label="Urungkan"
+              title="Urungkan (Ctrl+Z)"
+              disabled={!canUndo}
+              onClick={undo}
+            >
+              <Undo2 size={20} />
+            </button>
+            <button
+              aria-label="Ulangi perubahan"
+              title="Ulangi perubahan (Ctrl+Y)"
+              disabled={!canRedo}
+              onClick={redo}
+            >
+              <Redo2 size={20} />
+            </button>
+          </div>
           <ExportButton canvas={canvas} disabled={pending} />
         </div>
       </div>

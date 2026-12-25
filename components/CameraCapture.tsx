@@ -12,9 +12,18 @@ import {
   Aperture,
   Battery,
   RefreshCw,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import gsap from "gsap";
 import { FILTERS } from "@/lib/filters";
+import {
+  playShutter,
+  playTick,
+  prepareSound,
+  toggleSound,
+  useSound,
+} from "@/lib/sound";
 import { Sample } from "./Print";
 import InstantCamera from "./InstantCamera";
 
@@ -163,6 +172,7 @@ export default function CameraCapture({
   const [seconds, timer] = useState(3);
   const [count, setCount] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
+  const sound = useSound();
   const busy = count !== null || uploading;
   const done = photos.every(Boolean);
   const active = FILTERS.find((f) => f.id === filter)?.canvasFilter;
@@ -236,6 +246,7 @@ export default function CameraCapture({
   }
   async function shoot() {
     if (busy || camera !== "ready") return;
+    prepareSound();
     const id = ++run.current;
     const order = photos[index]
       ? [index]
@@ -247,10 +258,12 @@ export default function CameraCapture({
         select(slot);
         for (let n = seconds; n > 0; n--) {
           setCount(n);
+          playTick(n === 1);
           await new Promise((resolve) => setTimeout(resolve, 1000));
           if (id !== run.current) return;
         }
         if (!video.current || video.current.readyState < 2) throw new Error();
+        playShutter();
         next[slot] = crop(video.current, front);
         setPhotos([...next]);
         setCount(0);
@@ -393,6 +406,14 @@ export default function CameraCapture({
           )}
           {camera === "ready" && !busy && (
             <div className="camera-options">
+              <button
+                aria-label="Suara kamera"
+                aria-pressed={sound}
+                title={sound ? "Matikan suara" : "Nyalakan suara"}
+                onClick={toggleSound}
+              >
+                {sound ? <Volume2 /> : <VolumeX />}
+              </button>
               <button aria-label="Ganti kamera" onClick={() => enable(!front)}>
                 <SwitchCamera />
               </button>

@@ -1,6 +1,7 @@
 .export-controls,
 .print-actions,
 .print-adjust,
+.print-format,
 .print-adjust label,
 .skip-print {
   display: flex;
@@ -60,7 +61,7 @@ body:has(.print-dialog[open]) {
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(225px, calc(90dvh - 250px), 530px);
+  height: clamp(225px, calc(90dvh - 310px), 530px);
   overflow: hidden;
   border-radius: 18px;
   background: radial-gradient(ellipse at 50% 40%, #fafaff, var(--color-mist));
@@ -94,6 +95,35 @@ body:has(.print-dialog[open]) {
   width: 130px;
   height: 44px;
   accent-color: var(--color-cobalt);
+}
+.print-adjust button span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.print-adjust [aria-pressed="true"] span {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+.print-format {
+  gap: 4px;
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-mist);
+}
+.print-format button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+.print-format [aria-pressed="true"] {
+  color: white;
+  background: var(--color-cobalt);
 }
 .print-actions button {
   padding: 12px 20px;

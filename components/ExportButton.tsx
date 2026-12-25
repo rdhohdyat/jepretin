@@ -16,6 +16,7 @@ import {
   RotateCcw,
   SkipForward,
 } from "lucide-react";
+import { renderStory, STORY_COLORS } from "@/lib/render";
 import InstantCamera from "./InstantCamera";
 import "./print.css";
 
@@ -25,6 +26,18 @@ type PrintFile = {
   url: string;
 };
 
+function toFile(canvas: HTMLCanvasElement, prefix: string) {
+  return new Promise<PrintFile>((resolve, reject) =>
+    canvas.toBlob((blob) => {
+      if (!blob) return reject(new Error("PNG gagal dibuat"));
+      const file = new File([blob], prefix + "-" + Date.now() + ".png", {
+        type: "image/png",
+      });
+      resolve({ canvas, file, url: URL.createObjectURL(file) });
+    }, "image/png"),
+  );
+}
+
 function save(result: PrintFile) {
   const link = document.createElement("a");
   link.href = result.url;
@@ -32,8 +45,31 @@ function save(result: PrintFile) {
   link.click();
 }
 
-function PrintResult({ result }: { result: PrintFile }) {
+function PrintResult({ result: strip }: { result: PrintFile }) {
   const [status, message] = useState("");
+  // null keeps the original print, otherwise the background color of the story.
+  const [color, setColor] = useState<string | null>(null);
+  const [story, setStory] = useState<PrintFile & { color: string }>();
+  useEffect(() => {
+    if (!color) return;
+    let ignore = false;
+    toFile(renderStory(strip.canvas, color), "jepretin-story")
+      .then((output) => {
+        if (ignore) URL.revokeObjectURL(output.url);
+        else setStory({ ...output, color });
+      })
+      .catch(() => {
+        if (!ignore) message("Story gagal dibuat. Coba warna lain.");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [strip, color]);
+  useEffect(() => {
+    if (story) return () => URL.revokeObjectURL(story.url);
+  }, [story]);
+  const result = color && story ? story : strip;
+  const waiting = color !== null && story?.color !== color;
   const [angle, rotate] = useState(0);
   const [offset, move] = useState({ x: 0, y: 0 });
   const start = useRef({ x: 0, y: 0 });
@@ -55,6 +91,28 @@ function PrintResult({ result }: { result: PrintFile }) {
   }
   return (
     <>
+      <div className="print-format" role="group" aria-label="Format foto">
+        <button
+          aria-pressed={!color}
+          onClick={() => {
+            setColor(null);
+            message("");
+          }}
+        >
+          Asli
+        </button>
+        <button
+          aria-pressed={Boolean(color)}
+          onClick={() => {
+            setColor(color ?? STORY_COLORS[0].value);
+            rotate(0);
+            move({ x: 0, y: 0 });
+            message("");
+          }}
+        >
+          Story 9:16
+        </button>
+      </div>
       <div className="print-preview">
         {/* The URL is a local snapshot of the editor canvas, including stickers. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -90,43 +148,66 @@ function PrintResult({ result }: { result: PrintFile }) {
           }}
         />
       </div>
-      <div className="print-adjust">
-        <label>
-          Putar{" "}
-          <input
-            type="range"
-            min="-35"
-            max="35"
-            value={angle}
-            onChange={(e) => rotate(Number(e.target.value))}
-          />
-        </label>
-        <button
-          aria-label="Atur ulang posisi foto"
-          onClick={() => {
-            rotate(0);
-            move({ x: 0, y: 0 });
-          }}
-        >
-          <RotateCcw size={18} />
-        </button>
-      </div>
+      {color ? (
+        <div className="print-adjust" role="group" aria-label="Warna latar">
+          {STORY_COLORS.map((c) => (
+            <button
+              key={c.value}
+              aria-label={"Latar " + c.name}
+              aria-pressed={c.value === color}
+              title={c.name}
+              onClick={() => setColor(c.value)}
+            >
+              <span style={{ background: c.value }} />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="print-adjust">
+          <label>
+            Putar{" "}
+            <input
+              type="range"
+              min="-35"
+              max="35"
+              value={angle}
+              onChange={(e) => rotate(Number(e.target.value))}
+            />
+          </label>
+          <button
+            aria-label="Atur ulang posisi foto"
+            onClick={() => {
+              rotate(0);
+              move({ x: 0, y: 0 });
+            }}
+          >
+            <RotateCcw size={18} />
+          </button>
+        </div>
+      )}
       <div className="print-actions">
-        <button className="primary" onClick={() => save(result)}>
+        <button
+          className="primary"
+          disabled={waiting}
+          onClick={() => save(result)}
+        >
           <Download size={18} />
           Unduh PNG
         </button>
         {(shareable ||
           (typeof ClipboardItem !== "undefined" &&
             typeof navigator.clipboard?.write === "function")) && (
-          <button className="secondary" onClick={share}>
+          <button className="secondary" disabled={waiting} onClick={share}>
             {shareable ? <Share2 size={18} /> : <Copy size={18} />}
             {shareable ? "Bagikan" : "Salin foto"}
           </button>
         )}
       </div>
       <p role="status">
-        {status || "Geser atau putar pratinjau. File asli tetap tegak."}
+        {status ||
+          (color
+            ? "Ukuran 1080 × 1920, siap untuk Story dan TikTok."
+            : "Geser atau putar pratinjau. File asli tetap tegak.")}
       </p>
     </>
   );
@@ -158,27 +239,20 @@ export default function ExportButton({
     snapshot.width = el.width;
     snapshot.height = el.height;
     snapshot.getContext("2d")!.drawImage(el, 0, 0);
-    snapshot.toBlob((blob) => {
-      setSaving(false);
-      if (!blob) {
-        setFailed(true);
-        return;
-      }
-      if (!dialog.current) return;
-      const file = new File([blob], "jepretin-" + Date.now() + ".png", {
-        type: "image/png",
-      });
-      const url = URL.createObjectURL(file);
-      const output = { canvas: snapshot, file, url };
-      if (!animate) {
-        save(output);
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-        return;
-      }
-      setDone(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      setResult(output);
-      dialog.current.showModal();
-    }, "image/png");
+    toFile(snapshot, "jepretin")
+      .then((output) => {
+        if (!dialog.current) return URL.revokeObjectURL(output.url);
+        if (!animate) {
+          save(output);
+          setTimeout(() => URL.revokeObjectURL(output.url), 30000);
+          return;
+        }
+        setDone(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        setResult(output);
+        dialog.current.showModal();
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setSaving(false));
   }
 
   return (
