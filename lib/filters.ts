@@ -1,5 +1,5 @@
 // Shared filter definitions used by both PhotoEditor (CSS preview) and ExportButton (Canvas export)
-// canvasFilter is a valid CSS filter() string compatible with both ctx.filter and style={{ filter }}
+// canvasFilter is a CSS filter string: used as-is in style={{ filter }}, computed by pixelFilter.ts for canvas
 
 export type FilterExtra = "grain" | "vhs-lines" | "cctv-scanlines" | "glitch" | "thermal" | "hearts-overlay" | "flash-overlay";
 
@@ -7,9 +7,9 @@ export interface FilterDef {
   id: string;
   name: string;
   emoji: string;
-  // CSS filter string — used for both inline style preview AND ctx.filter in canvas export
+  // CSS filter string for the live preview and canvas. Functions must be supported by pixelFilter.ts
   canvasFilter: string;
-  // Extra canvas post-processing needed (beyond ctx.filter)
+  // Extra canvas post-processing needed (beyond canvasFilter)
   extras?: FilterExtra[];
 }
 

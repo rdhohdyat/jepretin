@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Jepretin">
+  <g id="camera" fill="#3046CE">
+    <g transform="rotate(-9 48 50)">
+      <path d="M4 37Q4 22 19 22H23L27 15Q29 11 35 11H53Q59 11 61 16L64 22H76Q91 22 91 37V70Q91 85 76 85H19Q4 85 4 70Z"/>
+      <circle cx="47" cy="53" r="24" fill="#FFFAEE"/>
+      <path d="M38 46v5m14-2 6-2" fill="none" stroke="#3046CE" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M37 59Q46 72 58 58" fill="none" stroke="#3046CE" stroke-width="4.6" stroke-linecap="round"/>
+    </g>
+    <path d="M76 1Q78 1 79 5Q81 15 91 17Q95 18 95 20Q95 22 91 23Q81 25 79 35Q78 39 76 39Q74 39 73 35Q71 25 61 23Q57 22 57 20Q57 18 61 17Q71 15 73 5Q74 1 76 1Z" fill="#FFDA46" stroke="#FFFAEE" stroke-width="3"/>
+  </g>
+</svg>

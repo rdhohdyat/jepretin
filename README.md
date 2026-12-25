@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Jepretin
 
-## Getting Started
+<img src="public/brand/jepretin.png" alt="Logo Jepretin" width="285" />
 
-First, run the development server:
+Jepretin adalah photobooth berbasis web. Ambil foto lewat kamera atau pilih dari galeri, susun dalam satu bingkai, lalu tambahkan filter, stiker, dan teks. Hasilnya bisa diunduh sebagai PNG tanpa membuat akun.
+
+**Foto diproses di browser.** Jepretin tidak mengunggah foto ke server atau menyimpan draf setelah halaman dimuat ulang. Unduh hasilnya sebelum menutup tab.
+
+## Menjalankan proyek
+
+Siapkan Node.js 20.9 atau lebih baru dan npm. Dari direktori utama proyek, jalankan kedua perintah berikut.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [beranda](http://localhost:3000) atau langsung ke [pemilih layout](http://localhost:3000/booth). Untuk menjalankan aplikasi secara lokal, kamu tidak perlu menyiapkan berkas `.env`, API key, atau database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Memakai booth
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Pilih layout sesuai jumlah pose. Tautan di bawah membuka sesi baru di server lokal.
+2. Pilih **Kamera** dan izinkan akses, atau pilih **Galeri** untuk memasukkan satu atau beberapa foto.
+3. Jika memakai kamera, ketuk timer untuk memilih 3, 5, atau 10 detik. Tekan **Jepret** untuk mengisi pose kosong secara berurutan. Angka hitung mundur muncul di lensa kamera 3D dan tidak ikut tersimpan dalam foto.
+4. Untuk mengganti satu pose, pilih gambar kecilnya lalu ambil ulang atau pilih foto lain. Setelah semua pose terisi, pilih **Edit foto**.
+5. Pilih **Cetak foto** untuk melihat animasi cetak digital, lalu **Unduh PNG**. Ikon unduh di editor langsung menyimpan PNG tanpa animasi. Menggeser atau memutar pratinjau cetak tidak mengubah berkas unduhan.
 
-## Learn More
+| Layout | Pose | Ukuran PNG |
+| --- | ---: | ---: |
+| [Classic Strip](http://localhost:3000/booth?layout=classic) | 4 | 1200 × 3664 px |
+| [Trio Strip](http://localhost:3000/booth?layout=trio) | 3 | 1200 × 2806 px |
+| [Grid 2 × 2](http://localhost:3000/booth?layout=grid) | 4 | 1200 × 942 px |
+| [Polaroid](http://localhost:3000/booth?layout=polaroid) | 1 | 1200 × 1020 px |
 
-To learn more about Next.js, take a look at the following resources:
+Setiap pose dipotong dari tengah ke rasio 4:3. Sisakan ruang di sekitar wajah saat memilih foto potret dari galeri.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Dukungan perangkat
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Kamera** memerlukan izin browser dan akses melalui `localhost` atau HTTPS. Saat menguji dari ponsel lewat jaringan lokal, gunakan HTTPS jika kamera tidak tersedia di alamat IP komputer.
+- **Bagikan** muncul jika browser mendukung berbagi berkas. Di perangkat lain, gunakan **Salin foto** jika tersedia atau unduh PNG.
+- **Animasi** mengikuti pengaturan pengurangan gerakan di perangkat. Jika WebGL tidak tersedia, hitung mundur tetap muncul sebagai angka dan hasil foto tetap bisa diunduh.
 
-## Deploy on Vercel
+## Pengembangan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Jepretin memakai Next.js 16 dengan App Router, React 19, TypeScript, dan Tailwind CSS 4. Canvas 2D menyusun foto dan hiasan. Three.js, React Three Fiber, dan Drei menampilkan kamera 3D. GSAP dan ScrollTrigger mengatur animasi, sementara Lenis menghaluskan gulir di beranda.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan server pengembangan |
+| `npm run lint` | Memeriksa kode dengan ESLint |
+| `npm run build` | Membuat build produksi dan memeriksa tipe TypeScript |
+| `npm start` | Menjalankan hasil build produksi |
+
+### Panduan mengubah fitur
+
+| Bagian | Berkas utama |
+| --- | --- |
+| Beranda dan animasi gulir | [app/page.tsx](app/page.tsx), [components/Motion.tsx](components/Motion.tsx) |
+| Alur sesi dan pilihan layout | [app/booth/Booth.tsx](app/booth/Booth.tsx), [components/Print.tsx](components/Print.tsx) |
+| Kamera, timer, dan galeri | [components/CameraCapture.tsx](components/CameraCapture.tsx) |
+| Model 3D dan animasi rana | [components/InstantCamera.tsx](components/InstantCamera.tsx), [components/CameraScene.tsx](components/CameraScene.tsx) |
+| Filter dan bingkai | [lib/filters.ts](lib/filters.ts), [lib/frames.ts](lib/frames.ts) |
+| Editor, ukuran PNG, dan ekspor | [components/PhotoEditor.tsx](components/PhotoEditor.tsx), [lib/render.ts](lib/render.ts), [components/ExportButton.tsx](components/ExportButton.tsx) |
+
+Panduan logo, warna, dan tipografi tersedia di [BRAND.md](BRAND.md). Model [jepretin.glb](public/jepretin.glb) sudah disertakan. Setelah mengubah bentuk atau material di [scripts/camera.mjs](scripts/camera.mjs), jalankan `node scripts/camera.mjs` untuk membuat ulang model tersebut.

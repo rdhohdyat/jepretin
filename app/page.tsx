@@ -1,141 +1,317 @@
-"use client";
-
 import Link from "next/link";
-import { Icon } from "@iconify/react";
-import { motion } from "framer-motion";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  ArrowRight,
+  Camera,
+  Plus,
+  Sparkle,
+  ShieldCheck,
+  ImagePlus,
+  Download,
+} from "lucide-react";
+import JepretinLogo from "@/components/JepretinLogo";
+import Motion from "@/components/Motion";
+import { Print, layouts, Sample } from "@/components/Print";
+import HomeNav from "@/components/HomeNav";
+import InstantCamera from "@/components/InstantCamera";
+import "./home.css";
 
+function Collage() {
+  return (
+    <div
+      className="collage"
+      role="img"
+      aria-label="Contoh hasil cetak foto Jepretin"
+    >
+      <div className="snapshot back-print">
+        <Print layout="trio" poses={[1, 4, 7]} hero />
+        <span className="tape" />
+      </div>
+      <div className="snapshot front-print">
+        <Print layout="trio" poses={[0, 3, 6]} hero />
+      </div>
+      <InstantCamera />
+      <svg className="doodle flower" viewBox="0 0 110 110" aria-hidden>
+        <path
+          d="M55 15C64 -4 86 4 84 25C105 20 115 46 95 55C115 65 104 89 84 85C87 107 62 115 55 95C46 115 23 106 26 85C4 89 -4 63 15 55C-4 46 5 20 26 25C23 3 47 -3 55 15Z"
+          fill="var(--color-flash)"
+          stroke="white"
+          strokeWidth="5"
+        />
+        <g fill="var(--color-ink)">
+          <ellipse cx="46" cy="45" rx="3.7" ry="8" />
+          <ellipse cx="65" cy="45" rx="3.7" ry="8" />
+        </g>
+        <path
+          d="M34 59 Q54 93 76 59"
+          fill="none"
+          stroke="var(--color-ink)"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+      </svg>
+      <svg className="doodle heart" viewBox="0 0 104 98" aria-hidden>
+        <path
+          d="M53 87C44 76 -8 27 9 13C25 0 45 30 51 45C57 14 82 -3 94 10C112 32 66 77 53 87ZM53 87L47 78"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <svg className="doodle flash" viewBox="0 0 88 105" aria-hidden>
+        <path
+          d="M46 2C52 38 53 42 85 52C52 60 50 67 44 103C39 70 35 59 3 52C36 44 40 38 46 2Z"
+          fill="var(--color-flash)"
+          stroke="var(--color-ink)"
+          strokeLinejoin="round"
+          strokeWidth="4"
+        />
+      </svg>
+    </div>
+  );
+}
+
+const steps = [
+  [
+    ImagePlus,
+    "Pilih layout",
+    "Mau satu foto ala Polaroid atau empat pose dalam satu strip? Pilih format yang kamu suka.",
+  ],
+  [
+    Camera,
+    "Ambil foto",
+    "Pakai kamera dengan hitung mundur atau pilih foto dari galeri. Kamu bisa mengulang satu pose saja.",
+  ],
+  [
+    Download,
+    "Hias dan simpan",
+    "Coba filter, pilih bingkai, lalu tambahkan stiker dan tulisan. Unduh hasilnya dalam format PNG.",
+  ],
+] as const;
+const faq = [
+  [
+    "Apakah Jepretin gratis?",
+    "Iya. Semua layout, filter, bingkai, dan stiker bisa kamu pakai tanpa biaya dan tanpa membuat akun.",
+  ],
+  [
+    "Ke mana foto saya disimpan?",
+    "Foto diproses di browser kamu. Jepretin tidak mengirimnya ke server. Unduh hasilnya sebelum menutup atau memuat ulang halaman.",
+  ],
+  [
+    "Bisa pakai foto dari galeri?",
+    "Bisa. Pilih layout, lalu pilih Galeri. Kamu bisa memilih beberapa foto sekaligus dan mengganti tiap pose sebelum mengedit.",
+  ],
+  [
+    "Kenapa kamera saya tidak muncul?",
+    "Pastikan izin kamera untuk situs ini aktif dan kamera tidak sedang digunakan aplikasi lain. Buka Jepretin melalui HTTPS, lalu coba lagi atau gunakan galeri.",
+  ],
+];
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col justify-between overflow-x-hidden relative bg-[#FFFDF9] text-[#2D2A26]">
-      {/* Decorative Background Shapes */}
-      <div className="absolute top-[-10%] left-[-10%] w-[30vw] h-[30vw] rounded-full bg-[#FFD23F] opacity-20 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-[#FF5A5F] opacity-10 blur-3xl pointer-events-none" />
-
-      {/* Header */}
-      <header className="w-full max-w-7xl mx-auto px-4 md:px-6 py-4 md:py-6 flex items-center justify-between z-10">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-[#FF5A5F] border-2 border-[#2D2A26] flex items-center justify-center shadow-[3px_3px_0px_0px_#2D2A26] group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:shadow-[1px_1px_0px_0px_#2D2A26] transition-all">
-            <Icon icon="solar:camera-bold" className="text-white text-lg md:text-xl" />
-          </div>
-          <span className="text-xl md:text-2xl font-bold tracking-tight text-[#2D2A26]">
-            next<span className="text-[#FF5A5F]">booth</span>
-          </span>
-        </Link>
-        <div className="flex gap-4">
-          <Link
-            href="/booth"
-            className="px-4 py-2 md:px-5 md:py-2.5 bg-[#FFD23F] border-2 border-[#2D2A26] rounded-xl font-bold shadow-[3px_3px_0px_0px_#2D2A26] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_#2D2A26] transition-all flex items-center gap-1.5 text-sm md:text-base"
-          >
-            Mulai Foto
-            <Icon icon="solar:arrow-right-bold" />
-          </Link>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-center py-6 md:py-12 z-10">
-        {/* Left Column (Content) */}
-        <div className="lg:col-span-7 flex flex-col justify-center text-center lg:text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold leading-[1.1] mb-5 md:mb-6 text-[#2D2A26]">
-              Bikin Photo Strip <br />
-              <span className="text-[#FF5A5F] underline decoration-wavy decoration-[#FFD23F] underline-offset-8">
-                Retro Vintage
-              </span>{" "}
-              Instan!
+    <div className="home" id="beranda">
+      <Motion />
+      <HomeNav />
+      <main>
+        <section className="hero shell">
+          <div className="intro">
+            <h1>
+              <span className="intro-part">Banyak gaya,</span>
+              <span className="intro-part emphasis">
+                satu strip.
+                <svg viewBox="0 0 400 32" className="brush" aria-hidden>
+                  <path
+                    d="M3 25 Q173 -7 395 10 Q402 12 394 17 Q167 11 7 32Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </span>
+              <svg className="doodle rays" viewBox="0 0 65 60" aria-hidden>
+                <path
+                  d="M5 37L31 53M27 12L42 38M57 4L56 29"
+                  stroke="currentColor"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                />
+              </svg>
             </h1>
-            <p className="text-lg md:text-xl text-stone-600 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Ubah browser kamu jadi kamera photo booth instan. Ambil foto lewat webcam, pakai filter jadul nan estetik, tempel stiker lucu, lalu download hasilnya langsung!
+            <p className="intro-part">
+              Bikin photo strip sendiri atau bareng teman. Pilih layout, pasang
+              gaya, lalu hias sesukamu.
             </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center"
-          >
-            <Link
-              href="/booth"
-              className="w-full sm:w-auto px-8 py-4 bg-[#FF5A5F] text-white border-3 border-[#2D2A26] rounded-2xl text-xl font-bold shadow-[6px_6px_0px_0px_#2D2A26] hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#2D2A26] transition-all flex items-center justify-center gap-3 active:scale-95"
-            >
-              <Icon icon="solar:camera-minimalistic-bold" className="text-2xl animate-bounce" />
-              Mulai Ambil Foto
-            </Link>
-          </motion.div>
-
-          {/* Core Features Badges */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 pt-8 border-t border-stone-200"
-          >
-            {[
-              { icon: "solar:magic-stick-bold-duotone", text: "Filter Vintage" },
-              { icon: "solar:sticker-smile-square-bold-duotone", text: "Stiker Lucu" },
-              { icon: "solar:refresh-square-bold-duotone", text: "Retake Sepuasnya" },
-              { icon: "solar:download-square-bold-duotone", text: "HD Download" },
-            ].map((feat, i) => (
-              <div key={i} className="flex flex-col items-center lg:items-start gap-2">
-                <div className="w-10 h-10 rounded-lg bg-stone-100 flex items-center justify-center text-[#FF5A5F]">
-                  <Icon icon={feat.icon} className="text-2xl" />
+            <div className="hero-actions intro-part">
+              <Link className="primary" href="/booth">
+                <Camera />
+                Mulai foto
+              </Link>
+              <span className="scribble">
+                <svg
+                  viewBox="0 0 65 36"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M61 3Q51 35 4 18L17 12M4 18L14 30" />
+                </svg>
+                Gratis, tanpa login!
+              </span>
+            </div>
+          </div>
+          <Collage />
+        </section>
+        <div className="ribbon" aria-hidden="true">
+          <div className="ribbon-track">
+            {Array.from({ length: 3 }, (_, i) =>
+              [
+                "Tanpa login",
+                "18 filter",
+                "35 stiker",
+                "4 layout",
+                "Unduh PNG",
+                "Foto sepuasnya",
+              ].map((t) => (
+                <span key={i + t}>
+                  {t}
+                  <Sparkle fill="currentColor" />
+                </span>
+              )),
+            )}
+          </div>
+        </div>
+        <section className="formats shell" id="layout">
+          <h2>
+            Pilih <em>layout</em> kamu
+          </h2>
+          <div className="format-list" data-reveal>
+            {layouts.map((l) => (
+              <Link
+                key={l.id}
+                href={"/booth?layout=" + l.id}
+                className="format-link"
+              >
+                <div>
+                  <Print layout={l.id} poses={l.poses} />
                 </div>
-                <span className="font-semibold text-sm text-[#2D2A26]">{feat.text}</span>
-              </div>
+                <strong>
+                  {l.name}
+                  <ArrowUpRight size={20} />
+                </strong>
+                <span>{l.count} foto</span>
+              </Link>
             ))}
-          </motion.div>
-        </div>
-
-        {/* Right Column (Visual Mockup) */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <motion.div
-            initial={{ opacity: 0, rotate: 5, scale: 0.9 }}
-            animate={{ opacity: 1, rotate: -2, scale: 1 }}
-            transition={{ type: "spring", delay: 0.3, stiffness: 100 }}
-            className="relative bg-white border-4 border-[#2D2A26] p-4 pb-12 w-64 md:w-72 shadow-[12px_12px_0px_0px_#FFD23F,12px_12px_0px_4px_#2D2A26] rounded-sm transform hover:rotate-2 transition-transform duration-300"
-          >
-            {/* Photostrip Frames */}
-            <div className="flex flex-col gap-3">
-              {[
-                { bg: "bg-emerald-100", icon: "solar:emoji-funny-square-bold-duotone" },
-                { bg: "bg-pink-100", icon: "solar:face-mask-bold-duotone" },
-                { bg: "bg-sky-100", icon: "solar:ufo-bold-duotone" },
-              ].map((item, idx) => (
-                <div key={idx} className={`aspect-[4/3] ${item.bg} border-2 border-[#2D2A26] relative overflow-hidden flex items-center justify-center`}>
-                  {/* Decorative Retro Grid or Photo representation */}
-                  <div className="absolute inset-0 bg-[radial-gradient(#2D2A26_1px,transparent_1px)] [background-size:16px_16px] opacity-20" />
-                  <Icon icon={item.icon} className="text-[#2D2A26]/50 text-5xl relative z-10" />
-                  {/* Small sticker mockup */}
-                  {idx === 0 && (
-                    <div className="absolute top-2 right-2 bg-[#FFD23F] border border-[#2D2A26] px-1.5 py-0.5 text-[8px] font-bold rotate-12 rounded">
-                      YAY!
+          </div>
+        </section>
+        <section id="cara" className="how">
+          <div className="shell how-inner">
+            <div className="postcard">
+              <Sample pose={8} />
+              <span>Bareng bestie!</span>
+            </div>
+            <div>
+              <h2>
+                Cara pakai <em>Jepretin</em>
+              </h2>
+              <ol data-reveal>
+                {steps.map(([Icon, title, body], i) => (
+                  <li key={title}>
+                    <Icon />
+                    <div>
+                      <h3>
+                        {i + 1}. {title}
+                      </h3>
+                      <p>{body}</p>
                     </div>
-                  )}
-                  {idx === 1 && (
-                    <Icon icon="solar:star-bold" className="absolute bottom-2 left-2 text-[#FF5A5F] text-xl -rotate-12 animate-pulse" />
-                  )}
-                </div>
-              ))}
+                  </li>
+                ))}
+              </ol>
+              <Link href="/booth" className="primary">
+                Coba sekarang <ArrowRight size={20} />
+              </Link>
             </div>
-
-            {/* Footer of Photostrip */}
-            <div className="absolute bottom-3 left-0 right-0 text-center font-bold tracking-widest text-[#2D2A26] text-xs uppercase flex items-center justify-center gap-1">
-              <Icon icon="solar:star-rainbow-bold" className="text-[#FF5A5F]" />
-              nextbooth
-              <Icon icon="solar:star-rainbow-bold" className="text-[#FFD23F]" />
-            </div>
-          </motion.div>
-        </div>
+          </div>
+        </section>
+        <section className="faq shell" id="faq">
+          <div>
+            <h2>Tanya jawab</h2>
+            <span>
+              <ShieldCheck /> Foto tetap di perangkatmu
+            </span>
+          </div>
+          <div data-reveal>
+            {faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <Plus />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
-
-      {/* Footer */}
-      <footer className="w-full py-6 text-center border-t border-stone-200 text-stone-500 text-sm z-10 bg-white/50 backdrop-blur-sm">
-        <p>© 2026 nextbooth. Made with Retro ❤️</p>
+      <footer className="site-footer">
+        <svg
+          className="footer-wave"
+          viewBox="0 0 1440 50"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M0 27Q90 0 180 27T360 27T540 27T720 27T900 27T1080 27T1260 27T1440 27V50H0Z"
+          />
+        </svg>
+        <div className="shell">
+          <div className="footer-invite">
+            <div>
+              <h2>
+                Siap <em>bergaya?</em>
+              </h2>
+              <Link href="/booth" className="footer-cta">
+                <Camera size={22} aria-hidden="true" /> Mulai foto
+              </Link>
+            </div>
+            <div className="footer-prints" aria-hidden="true" data-reveal>
+              <div className="footer-photo">
+                <Sample pose={0} />
+                Satu, dua…
+                <span className="tape" />
+              </div>
+              <div className="footer-photo">
+                <Sample pose={9} />
+                Jepret!
+                <svg viewBox="0 0 62 62" fill="none">
+                  <path
+                    d="M8 30 12 6M24 36 44 11M32 51 56 42"
+                    stroke="currentColor"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div className="footer-bar">
+            <div className="footer-brand">
+              <JepretinLogo className="logo" light />
+              <small>© 2026 Jepretin</small>
+            </div>
+            <nav aria-label="Navigasi footer">
+              <a href="#layout">Layout</a>
+              <a href="#cara">Cara pakai</a>
+              <a href="#faq">FAQ</a>
+            </nav>
+            <a className="footer-top" href="#beranda">
+              Kembali ke atas <ArrowUp size={18} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   );

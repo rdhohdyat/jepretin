@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
-import { Fredoka } from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource/caveat/latin-700.css";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
-  title: "nextbooth - Retro Photo Booth Online",
-  description: "Ambil foto strip retro vintage 100% gratis secara online tanpa watermark.",
+  title: "Jepretin | Photobooth Online",
+  description:
+    "Bikin strip foto di Jepretin. Pakai kamera atau foto dari galeri, pilih filter dan bingkai, lalu unduh hasilnya sebagai PNG.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html
-      lang="id"
-      className={`${fredoka.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-[#FFFDF9] text-[#2D2A26] font-sans selection:bg-[#FFD23F] selection:text-[#2D2A26]">
-        {children}
-      </body>
+    <html lang="id">
+      <body>{children}</body>
     </html>
   );
 }
-
