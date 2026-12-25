@@ -27,10 +27,12 @@ Buka [beranda](http://localhost:3000) atau langsung ke [pemilih layout](http://l
 
 | Layout | Pose | Ukuran PNG |
 | --- | ---: | ---: |
-| [Classic Strip](http://localhost:3000/booth?layout=classic) | 4 | 1200 × 3664 px |
-| [Trio Strip](http://localhost:3000/booth?layout=trio) | 3 | 1200 × 2806 px |
+| [Classic Strip](http://localhost:3000/booth?layout=classic) | 4 | 1200 × 3504 px |
+| [Trio Strip](http://localhost:3000/booth?layout=trio) | 3 | 1200 × 2646 px |
 | [Grid 2 × 2](http://localhost:3000/booth?layout=grid) | 4 | 1200 × 942 px |
 | [Polaroid](http://localhost:3000/booth?layout=polaroid) | 1 | 1200 × 1020 px |
+
+Tulisan atau tanggal di bawah foto menambah tinggi PNG. Format **Story 9:16** di jendela hasil cetak menyimpan foto dengan latar berwarna berukuran 1080 × 1920 px.
 
 Setiap pose dipotong dari tengah ke rasio 4:3. Sisakan ruang di sekitar wajah saat memilih foto potret dari galeri.
 
@@ -59,6 +61,8 @@ Jepretin memakai Next.js 16 dengan App Router, React 19, TypeScript, dan Tailwin
 | Alur sesi dan pilihan layout | [app/booth/Booth.tsx](app/booth/Booth.tsx), [components/Print.tsx](components/Print.tsx) |
 | Kamera, timer, dan galeri | [components/CameraCapture.tsx](components/CameraCapture.tsx) |
 | Model 3D dan animasi rana | [components/InstantCamera.tsx](components/InstantCamera.tsx), [components/CameraScene.tsx](components/CameraScene.tsx) |
+| Undo dan data desain | [lib/design.ts](lib/design.ts) |
+| Suara kamera | [lib/sound.ts](lib/sound.ts) |
 | Filter dan bingkai | [lib/filters.ts](lib/filters.ts), [lib/frames.ts](lib/frames.ts) |
 | Editor, ukuran PNG, dan ekspor | [components/PhotoEditor.tsx](components/PhotoEditor.tsx), [lib/render.ts](lib/render.ts), [components/ExportButton.tsx](components/ExportButton.tsx) |
 

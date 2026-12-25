@@ -7,7 +7,8 @@ import JepretinLogo from "@/components/JepretinLogo";
 import { layouts } from "@/components/Print";
 import LayoutSelector from "@/components/LayoutSelector";
 import CameraCapture from "@/components/CameraCapture";
-import PhotoEditor, { type StickerItem } from "@/components/PhotoEditor";
+import PhotoEditor from "@/components/PhotoEditor";
+import { useDesign } from "@/lib/design";
 
 const steps = ["Layout", "Foto", "Edit"];
 export default function Booth({ initial }: { initial?: string }) {
@@ -17,9 +18,7 @@ export default function Booth({ initial }: { initial?: string }) {
   const [photos, setPhotos] = useState<string[]>(() =>
     Array(layout.count).fill(""),
   );
-  const [stickers, setStickers] = useState<StickerItem[]>([]);
-  const [filter, setFilter] = useState("normal");
-  const [frame, setFrame] = useState("classic-white");
+  const history = useDesign();
   const main = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -47,7 +46,7 @@ export default function Booth({ initial }: { initial?: string }) {
         return;
       select(next);
       setPhotos(Array(next.count).fill(""));
-      setStickers([]);
+      history.restart({ stickers: [], caption: { text: "", date: "" } });
     }
     setStep(1);
   }
@@ -111,8 +110,8 @@ export default function Booth({ initial }: { initial?: string }) {
             photos={photos}
             setPhotos={setPhotos}
             name={layout.name}
-            filter={filter}
-            setFilter={setFilter}
+            filter={history.design.filter}
+            setFilter={(filter) => history.restart({ filter })}
             onNext={() => setStep(2)}
           />
         )}
@@ -120,12 +119,7 @@ export default function Booth({ initial }: { initial?: string }) {
           <PhotoEditor
             layoutId={layout.id}
             photos={photos}
-            activeFilter={filter}
-            setActiveFilter={setFilter}
-            frameColor={frame}
-            setFrameColor={setFrame}
-            stickers={stickers}
-            setStickers={setStickers}
+            history={history}
             onBack={() => setStep(1)}
           />
         )}
