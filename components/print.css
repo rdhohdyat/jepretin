@@ -1,0 +1,147 @@
+.export-controls,
+.print-actions,
+.print-adjust,
+.print-adjust label,
+.skip-print {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.direct-save,
+.print-close,
+.print-adjust button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+}
+.direct-save,
+.print-close {
+  color: var(--color-cobalt);
+  background: var(--color-mist);
+}
+.direct-save:hover,
+.print-close:hover,
+.print-adjust button:hover {
+  background: var(--color-flash);
+  color: var(--color-ink);
+}
+body:has(.print-dialog[open]) {
+  overflow: hidden;
+}
+.print-dialog {
+  margin: auto;
+  width: min(94vw, 590px);
+  max-height: 94dvh;
+  padding: 28px 24px 20px;
+  color: var(--color-ink);
+  border-radius: 26px;
+  background: var(--color-paper);
+  text-align: center;
+  overscroll-behavior: contain;
+}
+.print-dialog::backdrop {
+  background: #101b42b3;
+  backdrop-filter: blur(5px);
+}
+.print-dialog h2 {
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  padding: 0 28px;
+  margin-bottom: 22px;
+}
+.print-close {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+}
+.print-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(225px, calc(90dvh - 250px), 530px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #fafaff, var(--color-mist));
+}
+.print-preview .camera-stage {
+  filter: drop-shadow(0 10px 12px #17244835);
+}
+.print-preview .camera-stage[data-ready="true"] + .preparing {
+  display: none;
+}
+.print-preview img {
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-height: 90%;
+  max-width: 90%;
+  user-select: none;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 8px 20px #17244833;
+}
+.print-preview img:active {
+  cursor: grabbing;
+}
+.print-adjust {
+  margin-block: 7px 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.print-adjust input {
+  width: 130px;
+  height: 44px;
+  accent-color: var(--color-cobalt);
+}
+.print-actions button {
+  padding: 12px 20px;
+  font-size: 0.95rem;
+}
+.print-dialog p {
+  font-size: 0.8rem;
+  margin-top: 13px;
+}
+.skip-print {
+  margin: 18px auto 0;
+  min-height: 44px;
+  color: var(--color-cobalt);
+  font-weight: 750;
+}
+.skip-print:hover {
+  text-decoration: underline;
+}
+@media (max-width: 530px) {
+  .print-dialog {
+    padding: 24px 12px 16px;
+  }
+  .print-close {
+    top: 13px;
+    right: 8px;
+  }
+  .print-actions button {
+    font-size: 0.85rem;
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .export-controls {
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .editor-actions {
+    gap: 4px;
+  }
+  .editor-actions > button:first-child {
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+  .editor-actions .export-controls .primary {
+    font-size: 0.83rem;
+    gap: 5px;
+  }
+  .print-actions button {
+    padding-inline: 9px;
+  }
+}

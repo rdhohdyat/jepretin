@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 96" width="456" height="96" role="img" aria-labelledby="title">
+  <title id="title">Jepretin</title>
+  <style>
+    #light:target ~ #camera, #light:target ~ #wordmark { fill: #FFFAEE }
+    #light:target ~ #camera circle { fill: #3046CE }
+    #light:target ~ #camera g path[stroke] { stroke: #FFFAEE }
+    #light:target ~ #camera > path { stroke: #3046CE }
+    #light:target ~ #wordmark circle { fill: #FFDA46 }
+  </style>
+  <g id="light"/>
+  <g id="camera" fill="#3046CE">
+    <g transform="rotate(-9 48 50)">
+      <path d="M4 37Q4 22 19 22H23L27 15Q29 11 35 11H53Q59 11 61 16L64 22H76Q91 22 91 37V70Q91 85 76 85H19Q4 85 4 70Z"/>
+      <circle cx="47" cy="53" r="24" fill="#FFFAEE"/>
+      <path d="M38 46v5m14-2 6-2" fill="none" stroke="#3046CE" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M37 59Q46 72 58 58" fill="none" stroke="#3046CE" stroke-width="4.6" stroke-linecap="round"/>
+    </g>
+    <path d="M76 1Q78 1 79 5Q81 15 91 17Q95 18 95 20Q95 22 91 23Q81 25 79 35Q78 39 76 39Q74 39 73 35Q71 25 61 23Q57 22 57 20Q57 18 61 17Q71 15 73 5Q74 1 76 1Z" fill="#FFDA46" stroke="#FFFAEE" stroke-width="3"/>
+  </g>
+  <g id="wordmark" fill="#172448" transform="translate(8 0) skewX(-7)" fill-rule="evenodd">
+    <path d="M139 22Q139 16 145 16H153Q158 16 158 22V53Q158 77 133 77Q115 77 110 62Q108 56 114 54L120 52Q125 50 127 55Q129 61 134 61Q139 61 139 54Z"/>
+    <path id="e" d="M206 50Q206 56 200 56H177Q178 64 187 64Q192 64 197 61Q200 59 202 62L204 65Q206 68 203 71Q196 77 184 77C169 77 160 68 160 54C160 40 170 30 184 30Q206 30 206 50ZM177 48H191Q191 41 184 41Q178 41 177 48Z"/>
+    <path d="M209 37Q209 31 214 31H220Q225 31 225 36Q230 30 238 30C250 30 257 40 257 53C257 67 249 77 237 77Q230 77 226 72V87Q226 92 221 92H214Q209 92 209 87ZM225 53Q225 63 233 63Q240 63 240 53Q240 44 233 44Q225 44 225 53Z"/>
+    <path d="M260 37Q260 31 265 31H271Q276 31 276 37V39Q280 30 288 30Q292 30 292 35V43Q292 47 287 47Q277 47 277 59V71Q277 76 272 76H265Q260 76 260 71Z"/>
+    <use href="#e" x="135"/>
+    <g transform="translate(6 0)">
+    <path d="M344 32V24Q344 20 349 19L355 18Q361 17 361 23V32H367Q371 32 371 36V41Q371 45 367 45H361V58Q361 63 366 63Q370 62 371 66L372 70Q373 74 369 75Q365 77 359 77Q344 77 344 61V45H342Q338 45 338 41V36Q338 32 342 32Z"/>
+    <rect x="375" y="31" width="17" height="45" rx="5"/>
+    <circle cx="383.5" cy="18" r="9.5" fill="#3046CE"/>
+    <path d="M396 37Q396 31 401 31H407Q412 31 412 37Q417 30 426 30Q442 30 442 48V71Q442 76 437 76H430Q425 76 425 71V52Q425 45 420 45Q413 45 413 54V71Q413 76 408 76H401Q396 76 396 71Z"/>
+    </g>
+  </g>
+</svg>
